@@ -1,18 +1,18 @@
 package com.vijay.service;
-
 import java.util.List;
 
 import com.vijay.dto.DataCollectionDTO;
 
 public interface DataCollectionService {
-	
-	DataCollectionDTO saveDataCollection(DataCollectionDTO dto);
 
-	DataCollectionDTO updateDataCollection(Long dataCollectionId, DataCollectionDTO dto);
+	public DataCollectionDTO saveDataCollection(DataCollectionDTO dto);
 
-	DataCollectionDTO getDataCollectionById(Long dataCollectionId);
+	public DataCollectionDTO updateDataCollection(Long dataCollectionId, DataCollectionDTO dto);
 
-	List<DataCollectionDTO> getAllDataCollections();
+	public DataCollectionDTO getDataCollectionById(Long dataCollectionId);
 
-	String deleteDataCollection(Long dataCollectionId);
+	public List<DataCollectionDTO> getAllDataCollections();
+
+	public String deleteDataCollection(Long dataCollectionId);
+
 }
