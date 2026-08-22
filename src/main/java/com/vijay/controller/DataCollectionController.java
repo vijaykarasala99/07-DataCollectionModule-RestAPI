@@ -1,12 +1,14 @@
 package com.vijay.controller;
 
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -14,9 +16,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+
 import com.vijay.constants.APIConstants;
 import com.vijay.dto.DataCollectionDTO;
 import com.vijay.service.DataCollectionService;
+
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @RestController
@@ -27,35 +32,18 @@ public class DataCollectionController {
 	@Autowired
 	private DataCollectionService dataCollectionService;
 
-	/**
-	  @PostMapping(value = APIConstants.SAVE_DC, consumes =
-	                     MediaType.MULTIPART_FORM_DATA_VALUE) 
-	                     public DataCollectionDTO createDataCollection(
-	                     @RequestParam Double annualIncome, @RequestParam Boolean citizenStatus, 
-	                     @RequestParam Long citizenId, @RequestParam MultipartFile document) {
-	                log.info(":::::::::: createDataCollection Executing !!!!!
-	               ::::::::: "); DataCollectionDTO dto = new DataCollectionDTO();
-	               dto.setAnnualIncome(annualIncome); dto.setCitizenId(citizenId);
-	               dto.setCitizenStatus(citizenStatus); dto.setDocument(document);
-	               return dataCollectionService.saveDataCollection(dto); }
-	 */
-
+// If you want to Validate Properly refer below method ( Best Practice )
 	@PostMapping(value = APIConstants.SAVE_DC, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	public ResponseEntity<DataCollectionDTO> createDataCollection(@RequestParam Double annualIncome,
-			@RequestParam Boolean citizenStatus, @RequestParam Long citizenId, @RequestParam MultipartFile document) {
+	public ResponseEntity<?> createDataCollection(@Valid @ModelAttribute DataCollectionDTO dto, BindingResult result) {
 
-		log.info(":::::::::: createDataCollection Executing !!!!! :::::::::");
+		if (result.hasErrors()) {
+			return ResponseEntity.badRequest().body(result.getFieldError().getDefaultMessage());
+		}
 
-		DataCollectionDTO dto = new DataCollectionDTO();
-		dto.setAnnualIncome(annualIncome);
-		dto.setCitizenId(citizenId);
-		dto.setCitizenStatus(citizenStatus);
-		dto.setDocument(document);
-		DataCollectionDTO response = dataCollectionService.saveDataCollection(dto);
-		return ResponseEntity.status(HttpStatus.CREATED).body(response);
+		return ResponseEntity.ok(dataCollectionService.saveDataCollection(dto));
 	}
 
-	
+//	If you want to pass parameters individually refer this method
 	@PutMapping(value = "/update/{dataCollectionId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public DataCollectionDTO updateDataCollection(@PathVariable Long dataCollectionId,
 			@RequestParam Double annualIncome, @RequestParam Boolean citizenStatus, @RequestParam Long citizenId,
@@ -68,10 +56,12 @@ public class DataCollectionController {
 		dto.setDocument(document);
 		return dataCollectionService.updateDataCollection(dataCollectionId, dto);
 	}
+	
 
 	@GetMapping("/get/{dataCollectionId}")
-	public DataCollectionDTO getById(@PathVariable Long dataCollectionId) {
-		return dataCollectionService.getDataCollectionById(dataCollectionId);
+	public ResponseEntity<DataCollectionDTO> getById(@PathVariable Long dataCollectionId) {
+		DataCollectionDTO dto = dataCollectionService.getDataCollectionById(dataCollectionId);
+		return ResponseEntity.ok(dto);
 	}
 
 	@GetMapping("/getall")

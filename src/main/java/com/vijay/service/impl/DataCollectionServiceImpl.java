@@ -3,12 +3,14 @@ package com.vijay.service.impl;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import com.vijay.dto.DataCollectionDTO;
 import com.vijay.entity.CitizenEntity;
 import com.vijay.entity.DataCollectionEntity;
-import com.vijay.exception.DataCollectionException;
+import com.vijay.exception.DataNotFoundException;
 import com.vijay.repository.CitizenRepository;
 import com.vijay.repository.DataCollectionRepository;
 import com.vijay.service.DataCollectionService;
@@ -22,7 +24,6 @@ public class DataCollectionServiceImpl implements DataCollectionService {
 	@Autowired
 	private CitizenRepository citizenRepository;
 
-/**
 	@Override
 	public DataCollectionDTO saveDataCollection(DataCollectionDTO dto) {
 
@@ -52,39 +53,7 @@ public class DataCollectionServiceImpl implements DataCollectionService {
 		response.setCitizenId(saved.getCitizen() != null ? saved.getCitizen().getCitizenId() : null);
 		return response;
 	}
-*/
-	
-	@Override
-	public DataCollectionDTO saveDataCollection(DataCollectionDTO dto) {
 
-		DataCollectionEntity entity = new DataCollectionEntity();
-
-		CitizenEntity citizen = citizenRepository.findById(dto.getCitizenId())
-				.orElseThrow(() -> new DataCollectionException("Citizen Not Found"));
-		
-		entity.setCitizen(citizen);
-		entity.setAnnualIncome(dto.getAnnualIncome());
-		entity.setCitizenStatus(dto.getCitizenStatus());
-		entity.setCreatedDate(LocalDateTime.now());
-		try {
-			if (dto.getDocument() != null) {
-				entity.setDocument(dto.getDocument().getBytes());
-			}
-		} catch (Exception e) {
-			throw new DataCollectionException("Document Upload Failed");
-		}
-
-		DataCollectionEntity saved = dataCollectionRepository.save(entity);
-		DataCollectionDTO response = new DataCollectionDTO();
-		response.setDataCollectionId(saved.getDataCollectionId());
-		response.setAnnualIncome(saved.getAnnualIncome());
-		response.setCitizenStatus(saved.getCitizenStatus());
-		response.setCitizenId(saved.getCitizen().getCitizenId());
-		return response;
-	}
-	
-	
-	
 	@Override
 	public DataCollectionDTO updateDataCollection(Long dataCollectionId, DataCollectionDTO dto) {
 
@@ -107,7 +76,7 @@ public class DataCollectionServiceImpl implements DataCollectionService {
 				entity.setDocument(dto.getDocument().getBytes());
 			}
 		} catch (Exception e) {
-			throw new DataCollectionException("Document Upload Failed");
+			System.out.println("Document Upload Failed");
 		}
 
 		DataCollectionEntity updated = dataCollectionRepository.save(entity);
@@ -122,10 +91,9 @@ public class DataCollectionServiceImpl implements DataCollectionService {
 	@Override
 	public DataCollectionDTO getDataCollectionById(Long dataCollectionId) {
 
-		DataCollectionEntity entity = dataCollectionRepository.findById(dataCollectionId).orElse(null);
-		if (entity == null) {
-			return new DataCollectionDTO();
-		}
+		DataCollectionEntity entity = dataCollectionRepository.findById(dataCollectionId)
+				.orElseThrow(()-> new DataNotFoundException("Data Not Found for Id: " +dataCollectionId));
+		
 		DataCollectionDTO dto = new DataCollectionDTO();
 		dto.setAnnualIncome(entity.getAnnualIncome());
 		dto.setCitizenStatus(entity.getCitizenStatus());
@@ -152,10 +120,10 @@ public class DataCollectionServiceImpl implements DataCollectionService {
 	@Override
 	public String deleteDataCollection(Long dataCollectionId) {
 		DataCollectionEntity entity = dataCollectionRepository.findById(dataCollectionId).orElse(null);
-        if(entity==null) {
-        	return "Record Not Found";
-        }
-        dataCollectionRepository.delete(entity);
+		if (entity == null) {
+			return "Record Not Found";
+		}
+		dataCollectionRepository.delete(entity);
 		return "Deleted Citizen Data Successfully!!!" + dataCollectionId;
 	}
 }
